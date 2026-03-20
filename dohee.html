@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>뚱뚱한 토끼 키우기 - Fat Rabbit</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome (Carrot Icon) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #ff7e5f;
+            --secondary-color: #feb47b;
+            --bg-color: #f0f4f8;
+            --white: #ffffff;
+            --rabbit-color: #ffffff;
+            --dark-text: #2d3436;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--dark-text);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--white);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        /* 토끼 그래픽 */
+        .game-canvas {
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            background: linear-gradient(to bottom, #e0f7fa 0%, #e0f7fa 70%, #81c784 70%, #81c784 100%);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #rabbit-svg {
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: bottom center;
+        }
+
+        /* 체중계 UI */
+        .weight-display {
+            background: #2d3436;
+            color: #00ff00;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.2rem;
+            display: inline-block;
+            margin-bottom: 20px;
+            border: 3px solid #636e72;
+            box-shadow: inset 0 0 10px rgba(0,255,0,0.2);
+        }
+
+        /* 컨트롤 버튼 */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn:active {
+            transform: scale(0.9);
+        }
+
+        .btn-feed {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-stats {
+            background: #74b9ff;
+            color: white;
+        }
+
+        /* 기록 리스트 */
+        .history-panel {
+            text-align: left;
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .history-title {
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .history-item {
+            font-size: 0.85rem;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* 애니메이션 */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .eating {
+            animation: bounce 0.3s ease infinite;
+        }
+
+        /* 반응형 */
+        @media (max-width: 400px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>뚱뚱한 흰 토끼 키우기</h1>
+    
+    <div class="game-canvas">
+        <svg id="rabbit-svg" width="200" height="200" viewBox="0 0 200 200">
+            <!-- 귀 -->
+            <ellipse cx="85" cy="50" rx="15" ry="40" fill="white" stroke="#ddd" stroke-width="2" />
+            <ellipse cx="115" cy="50" rx="15" ry="40" fill="white" stroke="#ddd" stroke-width="2" />
+            <!-- 몸통 (뚱뚱해질 부분) -->
+            <circle id="rabbit-body" cx="100" cy="140" r="50" fill="white" stroke="#ddd" stroke-width="2" />
+            <!-- 머리 -->
+            <circle id="rabbit-head" cx="100" cy="90" r="40" fill="white" stroke="#ddd" stroke-width="2" />
+            <!-- 눈 -->
+            <circle cx="85" cy="85" r="4" fill="#2d3436" />
+            <circle cx="115" cy="85" r="4" fill="#2d3436" />
+            <!-- 코 -->
+            <path d="M 95 95 L 105 95 L 100 100 Z" fill="#ff7e5f" />
+        </svg>
+    </div>
+
+    <div class="weight-display">
+        <i class="fas fa-weight"></i> <span id="weight-text">2.00</span> kg
+    </div>
+
+    <div class="controls">
+        <button class="btn btn-feed" id="feed-btn" title="당근 주기">
+            <i class="fas fa-carrot"></i>
+        </button>
+        <button class="btn btn-stats" id="stats-btn" title="기록 보기">
+            <i class="fas fa-chart-line"></i>
+        </button>
+    </div>
+
+    <div class="history-panel">
+        <div class="history-title">
+            <i class="fas fa-history"></i> 최근 성장 기록 (Real-time)
+        </div>
+        <div id="history-list">
+            <!-- Firebase 데이터가 여기에 쌓입니다 -->
+        </div>
+    </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+    // Firebase 앱 설치 및 Firestore 로드
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    // -------------------------------------------------------
+    // [중요] 여기에 본인의 Firebase 프로젝트 설정을 넣으세요.
+    // -------------------------------------------------------
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_PROJECT_ID.appspot.com",
+        messagingSenderId: "YOUR_ID",
+        appId: "YOUR_APP_ID"
+    };
+
+    // Firebase 초기화 (설정이 없을 경우를 대비한 예외처리)
+    let db;
+    try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+    } catch (e) {
+        console.error("Firebase 설정이 올바르지 않습니다. 로컬 모드로 동작합니다.");
+    }
+
+    // 상태 변수
+    let currentWeight = 2.0;
+    const rabbitBody = document.getElementById('rabbit-body');
+    const rabbitHead = document.getElementById('rabbit-head');
+    const rabbitSvg = document.getElementById('rabbit-svg');
+    const weightText = document.getElementById('weight-text');
+    const feedBtn = document.getElementById('feed-btn');
+    const historyList = document.getElementById('history-list');
+
+    // 토끼 비주얼 업데이트 함수
+    function updateRabbitVisual(weight) {
+        weightText.innerText = weight.toFixed(2);
+        
+        // 무게에 따라 반지름 증가 (기본 50에서 시작)
+        const newRadius = 50 + (weight - 2) * 5;
+        const headScale = 1 + (weight - 2) * 0.05;
+        
+        rabbitBody.setAttribute('r', Math.min(newRadius, 90)); // 최대 크기 제한
+        rabbitSvg.style.transform = `scale(${1 + (weight - 2) * 0.1})`;
+    }
+
+    // 데이터 저장
+    async function saveWeight(weight) {
+        if (!db) return;
+        try {
+            await addDoc(collection(db, "rabbit_growth"), {
+                weight: weight,
+                timestamp: serverTimestamp()
+            });
+        } catch (e) {
+            console.error("Error adding document: ", e);
+        }
+    }
+
+    // 실시간 데이터 가져오기
+    if (db) {
+        const q = query(collection(db, "rabbit_growth"), orderBy("timestamp", "desc"), limit(10));
+        onSnapshot(q, (querySnapshot) => {
+            historyList.innerHTML = '';
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                const date = data.timestamp ? new Date(data.timestamp.seconds * 1000).toLocaleTimeString() : '기록중...';
+                
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.innerHTML = `<span>${date}</span> <strong>${data.weight.toFixed(2)} kg</strong>`;
+                historyList.appendChild(item);
+                
+                // 가장 최근 데이터로 무게 설정 (첫 로드 시)
+                if (historyList.children.length === 1) {
+                    currentWeight = data.weight;
+                    updateRabbitVisual(currentWeight);
+                }
+            });
+        });
+    }
+
+    // 당근 주기 클릭 이벤트
+    feedBtn.addEventListener('click', () => {
+        // 무게 증가 (0.1 ~ 0.5 랜덤)
+        const gain = Math.random() * 0.4 + 0.1;
+        currentWeight += gain;
+        
+        // 애니메이션 효과
+        rabbitSvg.classList.add('eating');
+        setTimeout(() => rabbitSvg.classList.remove('eating'), 500);
+        
+        updateRabbitVisual(currentWeight);
+        saveWeight(currentWeight);
+    });
+
+    // 체중계(기록) 버튼 클릭 시 스크롤
+    document.getElementById('stats-btn').addEventListener('click', () => {
+        historyList.scrollIntoView({ behavior: 'smooth' });
+    });
+
+</script>
+
+</body>
+</html>
